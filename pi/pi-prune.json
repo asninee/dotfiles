@@ -1,0 +1,9 @@
+{
+  "protectTurns": 2,
+  "alertPercent": 15,
+  "autoPrune": {
+    "minReclaimableTokens": 15000,
+    "idleMinutes": 180,
+    "cooldownMinutes": 10
+  }
+}

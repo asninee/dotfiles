@@ -1,0 +1,47 @@
+{
+  "lastChangelogVersion": "1.11.0",
+  "extensions": [
+    "~/.local/share/opencode-console/cli/pi-extension.js",
+    "~/Development/agent-kb/harness/pi/output-cap.js",
+    "~/Development/agent-kb/harness/pi/status.js"
+  ],
+  "defaultProvider": "opencode-go",
+  "defaultModel": "deepseek-v4.1-flash",
+  "packages": [
+    "npm:pi-prune"
+  ],
+  "enableSkillCommands": true,
+  "editorPaddingX": 1,
+  "terminal": {
+    "showTerminalProgress": true
+  },
+  "markdown": {
+    "mermaid": "streaming",
+    "showLinkUrls": true
+  },
+  "quietStartup": false,
+  "collapseChangelog": true,
+  "theme": "system",
+  "defaultTools": [
+    "+codemode"
+  ],
+  "compaction": {
+    "modelOverrides": {
+      "opencode-go/deepseek-v4-pro": {
+        "reserveTokens": 850000,
+        "keepRecentTokens": 12000
+      },
+      "opencode-go/deepseek-v4.1-flash": {
+        "reserveTokens": 850000,
+        "keepRecentTokens": 12000
+      },
+      "opencode-go/deepseek-v4.1-flash-fast": {
+        "reserveTokens": 850000,
+        "keepRecentTokens": 12000
+      }
+    }
+  },
+  "notices": {
+    "cacheMisses": true
+  }
+}
