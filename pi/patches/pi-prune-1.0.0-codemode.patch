@@ -1,0 +1,6 @@
+--- a/index.ts
++++ b/index.ts
+@@ -552 +552,2 @@
+-			if (episodeCallIds.has(call.id)) continue;
++			// Pi replays codemode as grammar input and requires arguments.code to be a string.
++			if (call.name === "codemode" || episodeCallIds.has(call.id)) continue;

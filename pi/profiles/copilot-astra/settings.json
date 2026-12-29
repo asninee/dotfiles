@@ -1,0 +1,49 @@
+{
+  "defaultProvider": "github-copilot",
+  "extensions": ["./harness/pi/status.js"],
+  "defaultModel": "gpt-6.3-astra",
+  "outputPad": 1,
+  "editorPaddingX": 1,
+  "terminal": {
+    "showTerminalProgress": true
+  },
+  "enableInstallTelemetry": false,
+  "collapseChangelog": true,
+  "quietStartup": true,
+  "compaction": {
+    "modelOverrides": {
+      "github-copilot/claude-opus-5.5": {
+        "reserveTokens": 800000
+      },
+      "github-copilot/gpt-6-luna": {
+        "reserveTokens": 740000
+      },
+      "github-copilot/gpt-6.1-sol": {
+        "reserveTokens": 790000
+      },
+      "github-copilot/gpt-6.3-astra": {
+        "reserveTokens": 930000,
+        "keepRecentTokens": 12000
+      }
+    },
+    "enabled": true
+  },
+  "defaultTools": [
+    "+codemode"
+  ],
+  "codemode": {
+    "mode": "on",
+    "inlineBudget": 0
+  },
+  "cachedCompaction": {
+    "cacheRetention": "short",
+    "compactBeforeExpiry": false
+  },
+  "notices": {
+    "compactionCosts": true,
+    "cacheMisses": true
+  },
+  "packages": [
+    "npm:pi-cached-compaction@0.2.0"
+  ]
+}
