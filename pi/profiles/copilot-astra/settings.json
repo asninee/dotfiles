@@ -1,6 +1,5 @@
 {
   "defaultProvider": "github-copilot",
-  "extensions": ["./harness/pi/status.js"],
   "defaultModel": "gpt-6.3-astra",
   "outputPad": 1,
   "editorPaddingX": 1,
@@ -18,7 +17,7 @@
       "github-copilot/gpt-6-luna": {
         "reserveTokens": 740000
       },
-      "github-copilot/gpt-6.1-sol": {
+      "github-copilot/gpt-6.2-sol": {
         "reserveTokens": 790000
       },
       "github-copilot/gpt-6.3-astra": {

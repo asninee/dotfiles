@@ -16,20 +16,20 @@ trap 'rm -rf "$t"' EXIT
 out=$t/agent
 ext=$out/extensions
 prune=$ext/pi-prune-1.0.0
-mkdir -p "$prune" "$ext/subagent" "$out/harness/pi"
+mkdir -p "$prune" "$ext/subagent" "$ext/status"
 cp -R "$p/agents" "$p/prompts" "$p/npm" "$out/"
 cp "$p/settings.json" "$p/pi-prune.json" "$out/"
 cp "$p/bounded-output.ts" "$ext/"
 cp "$pi/examples/extensions/subagent/"*.ts "$ext/subagent/"
 patch -s -d "$ext/subagent" -p1 < "$here/patches/subagent.patch"
 cp "$kb/harness/AGENTS.global.md" "$out/AGENTS.md"
-cp "$kb/harness/json.mjs" "$out/harness/"
-cp "$kb/harness/pi/status.js" "$out/harness/pi/"
+cp "$kb/harness/json.mjs" "$ext/json.mjs"
+cp "$kb/harness/pi/status.js" "$ext/status/index.js"
 cd "$t"
 npm pack pi-prune@1.0.0 --ignore-scripts --silent >/dev/null
 echo 'ff7fef04385c6caeebde3638e12e8b6f8b221cf4a840c3b15127d8999629f5e4  pi-prune-1.0.0.tgz' | shasum -a 256 -c -
 tar -xOf pi-prune-1.0.0.tgz package/extensions/pi-prune.ts > "$prune/index.ts"
 tar -xOf pi-prune-1.0.0.tgz package/LICENSE > "$prune/LICENSE"
 patch -s -d "$prune" -p1 < "$here/patches/pi-prune-1.0.0-codemode.patch"
-npm ci --prefix "$out/npm" --legacy-peer-deps --ignore-scripts --no-audit --no-fund
+(cd "$out/npm" && npm ci --legacy-peer-deps --ignore-scripts --no-audit --no-fund)
 mv "$out" "$d"
