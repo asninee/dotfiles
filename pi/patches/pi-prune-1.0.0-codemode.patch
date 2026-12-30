@@ -1,5 +1,8 @@
 --- a/index.ts
 +++ b/index.ts
+@@ -12 +12 @@
+-	"read", "bash", "edit", "write", "web_fetch", "web_search", "grep", "glob", "find", "ls",
++	"read", "bash", "edit", "write", "web_fetch", "web_search", "grep", "glob", "find", "ls", "codemode",
 @@ -552 +552,2 @@
 -			if (episodeCallIds.has(call.id)) continue;
 +			// Pi replays codemode as grammar input and requires arguments.code to be a string.
