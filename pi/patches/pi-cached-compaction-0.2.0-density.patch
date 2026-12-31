@@ -1,0 +1,9 @@
+--- a/cached-request.ts
++++ b/cached-request.ts
+@@ -186 +186,5 @@
+-If the conversation starts with an earlier summary, fold it into the new one: keep its facts, move finished items to Done, and update Next Steps.
++If the conversation starts with an earlier summary, consolidate it rather than accumulating its historical inventory. Preserve the current authorised objective, governing reasoning, user intent and preferences, material decisions and rejected alternatives with their rationale, unresolved commitments, blockers, approval boundaries, exact expenditure ledgers and remaining budgets. Resolve superseded directions against the latest explicit user instruction.
++
++Group completed work by durable outcome and implications for future work. Reference authoritative project files, knowledge entries and evidence locations instead of enumerating completed experiments, commands and implementation steps. Retain historical detail when needed to prevent repeated mistakes, preserve active constraints or recover essential evidence.
++
++Update Next Steps to reflect the immediate continuation. Distinguish execution authority from completion authority. Prioritise a concise, self-contained continuation brief over a cumulative session log. Never sacrifice material constraints or outstanding obligations for brevity.

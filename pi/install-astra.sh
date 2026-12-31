@@ -32,4 +32,7 @@ tar -xOf pi-prune-1.0.0.tgz package/extensions/pi-prune.ts > "$prune/index.ts"
 tar -xOf pi-prune-1.0.0.tgz package/LICENSE > "$prune/LICENSE"
 patch -s -d "$prune" -p1 < "$here/patches/pi-prune-1.0.0-codemode.patch"
 (cd "$out/npm" && npm ci --legacy-peer-deps --ignore-scripts --no-audit --no-fund)
+cached=$out/npm/node_modules/pi-cached-compaction
+patch -s -F 0 -d "$cached" -p1 < "$here/patches/pi-cached-compaction-0.2.0-density.patch"
+echo "d3c97462f818d8856f906debb34b0cd76edd7d95a5d3234afba4f56e18045e4e  $cached/cached-request.ts" | shasum -a 256 -c -
 mv "$out" "$d"
