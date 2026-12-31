@@ -35,4 +35,7 @@ patch -s -d "$prune" -p1 < "$here/patches/pi-prune-1.0.0-codemode.patch"
 cached=$out/npm/node_modules/pi-cached-compaction
 patch -s -F 0 -d "$cached" -p1 < "$here/patches/pi-cached-compaction-0.2.0-density.patch"
 echo "d3c97462f818d8856f906debb34b0cd76edd7d95a5d3234afba4f56e18045e4e  $cached/cached-request.ts" | shasum -a 256 -c -
+patch -s -F 0 -d "$cached" -p1 < "$here/patches/pi-cached-compaction-0.2.0-history.patch"
+echo "33bc9d45a9aebab9ba8a76bdeccdcd12b6f0164358ceb6b1bd6a111adad2e5c9  $cached/index.ts" | shasum -a 256 -c -
+echo "dc6cede10d50d96badcf86d64ac939cdb5fe47df14e7c09b9c83f50a644de944  $cached/file-history.ts" | shasum -a 256 -c -
 mv "$out" "$d"

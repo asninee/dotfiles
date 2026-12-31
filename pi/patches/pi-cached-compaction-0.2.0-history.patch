@@ -1,0 +1,82 @@
+--- a/index.ts
++++ b/index.ts
+@@ -6 +6 @@
+-import { convertToLlm, getAgentDir, getLastAssistantUsage, getLatestCompactionEntry, keyHint, type ExtensionAPI, type ExtensionContext, type SessionEntry } from "@earendil-works/pi-coding-agent";
++import { convertToLlm, getAgentDir, getLastAssistantUsage, keyHint, type ExtensionAPI, type ExtensionContext, type SessionEntry } from "@earendil-works/pi-coding-agent";
+@@ -8,0 +9 @@
++import { historyCheckpoint, registerHistory } from "./file-history.ts";
+@@ -10 +10,0 @@
+-	checkpointSummary,
+@@ -94,0 +95 @@
++	registerHistory(pi);
+@@ -389 +390 @@
+-		const checkpoint = checkpointSummary(summary, preparation.fileOps, getLatestCompactionEntry(event.branchEntries)?.details);
++		const checkpoint = historyCheckpoint(summary, preparation.fileOps, event.branchEntries, pi.getActiveTools().includes("file_history"));
+--- /dev/null
++++ b/file-history.ts
+@@ -0,0 +1,65 @@
++import type { ExtensionAPI, SessionEntry } from "@earendil-works/pi-coding-agent";
++import { Type } from "typebox";
++import { checkpointSummary, isPlainObject } from "./cached-request.ts";
++
++// Native fallback may omit hook metadata. Union only ancestors on the selected branch.
++function inventory(branch: SessionEntry[]) {
++	const read = new Set<string>();
++	const modified = new Set<string>();
++	for (const entry of branch) {
++		if (entry.type !== "compaction" || !isPlainObject(entry.details)) continue;
++		for (const [key, paths] of [["readFiles", read], ["modifiedFiles", modified]] as const) {
++			const records = entry.details[key];
++			if (!Array.isArray(records)) continue;
++			for (const path of records) if (typeof path === "string" && path) paths.add(path);
++		}
++	}
++	for (const path of modified) read.delete(path);
++	return { readFiles: [...read].sort(), modifiedFiles: [...modified].sort() };
++}
++
++export function historyCheckpoint(text: string, ops: Parameters<typeof checkpointSummary>[1], branch: SessionEntry[], active: boolean) {
++	const full = checkpointSummary(text, ops, inventory(branch));
++	// Keep the old presentation when a restricted tool set excludes lookup.
++	if (!active) return full;
++	const current = checkpointSummary(text, ops, undefined);
++	const hint = "File lists cover this compaction input only. Search earlier recorded paths with file_history (literal substring).";
++	return { ...full, summary: `${current.summary}\n\n${hint}` };
++}
++
++export function lookup(branch: SessionEntry[], query: string, offset = 0) {
++	if (!query.trim() || !Number.isSafeInteger(offset) || offset < 0) throw new Error("Expected a nonblank literal and valid offset");
++	const files = inventory(branch);
++	const matches: { kind: string; path: string }[] = [];
++	let total = 0, bytes = 0, skipped = 0, full = false;
++	for (const kind of ["readFiles", "modifiedFiles"] as const) {
++		for (const path of files[kind]) {
++			if (!path.includes(query)) continue;
++			const index = total++;
++			if (index < offset || full || matches.length === 20) continue;
++			const row = { kind, path };
++			const size = Buffer.byteLength(JSON.stringify(row)) + 1;
++			// Leave space for paging metadata within 4096 UTF-8 bytes.
++			if (size > 3900) { skipped++; continue; }
++			if (bytes + size > 3900) { full = true; continue; }
++			matches.push(row);
++			bytes += size;
++		}
++	}
++	const end = offset + matches.length + skipped;
++	return { matches, total, skipped, next: end < total ? end : null };
++}
++
++export function registerHistory(pi: ExtensionAPI) {
++	pi.registerTool({
++		name: "file_history",
++		label: "File history",
++		description: "Search recorded paths in this branch's compactions by literal substring. Not proof of file state. Pass next as offset; skipped counts oversized paths.",
++		annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
++		parameters: Type.Object({ query: Type.String({ minLength: 1, maxLength: 4096 }), offset: Type.Optional(Type.Integer({ minimum: 0 })) }),
++		async execute(_id, { query, offset }, _signal, _update, ctx) {
++			const result = lookup(ctx.sessionManager.getBranch(), query, offset);
++			return { content: [{ type: "text", text: JSON.stringify(result) }], details: undefined };
++		},
++	});
++}
